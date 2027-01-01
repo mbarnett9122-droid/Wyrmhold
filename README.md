@@ -60,6 +60,19 @@ Open the URL printed by Vite (default: `http://localhost:5173`).
 - [ ] **Quality Tiers & Auto-DRS**: Switch `Low`, `Medium`, `High`, `Ultra` and toggle Auto-DRS. Verify FPS, shadow sharpness, bloom, SMAA, chunk count, and DRS resolution readout (capped at `3840 × 2160`).
 - [ ] **Persistence**: Adjust FOV, quality, weather, or time, refresh the page, and confirm settings restore from `localStorage` (`wyrmhold.save`).
 
+## Graphics upgrade
+
+What changed and where to see it:
+
+- **Ambient occlusion (GTAO)** darkens the creases where scales, rock, and ruins meet the ground. Enabled on High and Ultra.
+- **Sharper textures.** Procedural textures render at 512 px on High and 1024 px on Ultra (previously 256 px). They're generated once at startup, so a texture-tier change takes effect after a reload.
+- **Full anisotropic filtering.** Textures use the GPU's maximum (usually 16x, previously 4x). Normal maps, which previously had none, now get it too. Surfaces stay crisp at grazing angles.
+- **Dragon materials.** Scales have a thin clearcoat lacquer for a wet, ember-lit sheen. Wing membranes have a sheen that glows at the edges when backlit.
+- **Film grain.** Animated grain, weighted toward shadows, on Medium and above. Tune it per tier with `filmGrain` in `src/render/qualityTiers.js`.
+
+Tuning: `textureScale`, `aoEnabled`, `aoSamples`, and `filmGrain` are per-tier in `src/render/qualityTiers.js`. If the browser console shows "Ambient occlusion unavailable", the installed three.js rejected the GTAO setup. The rest of the game still runs, and that message is the thing to report.
+
+To compare, load the same spot on Low and on Ultra, then zoom in on the dragon's flank and the ground near the citadel.
 ## Ready for Phase 2
 
 `breeds.json`, `regions.json`, and `saveLoad.js` migration hooks are already versioned and structured so Phase 2 can add 14+ dragon breeds, flight physics/stamina, and active breath VFX without refactoring Phase 1 systems.
