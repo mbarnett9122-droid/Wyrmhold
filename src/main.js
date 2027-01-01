@@ -19,6 +19,7 @@ import { DayNightCycle } from './world/dayNight.js';
 import { WeatherSystem } from './world/weather.js';
 
 import { createCinderwyrm } from './dragons/cinderwyrm.js';
+import { createTouchControls } from './ui/touchControls.js';
 import { DragonAnimator } from './dragons/dragonAnimator.js';
 
 import { HudUI } from './ui/hud.js';
@@ -93,6 +94,7 @@ function boot() {
   const dragonHome = new THREE.Vector3(perch.x, perch.y, perch.z);
   dragon.root.position.copy(dragonHome);
   dragon.root.rotation.y = 0.25;
+dragon.root.rotation.order = 'YXZ'; // yaw first, then pitch and bank in the dragon's own frame
   scene.add(dragon.root);
 
   const animator = new DragonAnimator(dragon);
@@ -304,11 +306,22 @@ function boot() {
   const rightVec = new THREE.Vector3();
   const worldUp = new THREE.Vector3(0, 1, 0);
   const dragonTargetPos = new THREE.Vector3();
+  let flightSpeed = 0;
+  const flightForward = new THREE.Vector3();
+  const touch = createTouchControls();
 
   // Main game loop
   const loop = new GameLoop({
     onUpdate(dt, elapsed) {
-      const inp = input.consumeFrameInput(dt);
+      const raw = input.consumeFrameInput(dt);
+      // Keyboard, gamepad, and touch share one path: touch adds to the keys
+      const clampAxis = (v) => Math.max(-1, Math.min(1, v));
+      const inp = {
+        ...raw,
+        moveX: clampAxis(raw.moveX + touch.state.x),
+        moveY: clampAxis(raw.moveY + touch.state.y),
+        moveZ: clampAxis(raw.moveZ + touch.state.thrust),
+      };
       const lookScale = 0.0042;
 
       if (cameraMode === 'orbit') {
@@ -316,23 +329,22 @@ function boot() {
         orbitState.pitch = THREE.MathUtils.clamp(orbitState.pitch + inp.lookY * lookScale, -0.58, 1.18);
         orbitState.distance = THREE.MathUtils.clamp(orbitState.distance + inp.wheel * 4.5, 11, 120);
 
-        // Allow WASD/QE to gently nudge orbit yaw/pitch/zoom when holding keys
-        orbitState.yaw -= inp.moveX * dt * 1.15;
-        orbitState.distance = THREE.MathUtils.clamp(orbitState.distance - inp.moveZ * dt * 24, 11, 120);
-        orbitState.pitch = THREE.MathUtils.clamp(orbitState.pitch + inp.moveY * dt * 0.8, -0.58, 1.18);
-
-        // Smooth dragon flight drift in Cruise mode while keeping orbit anchored
-        const cruiseOffset = animator.state === 'cruise' ? 1 : 0;
-        const figureX = Math.sin(elapsed * 0.24) * 32 * cruiseOffset;
-        const figureZ = Math.sin(elapsed * 0.48) * 18 * cruiseOffset;
-        dragonTargetPos.set(dragonHome.x + figureX, dragonHome.y + Math.sin(elapsed * 0.5) * 2.5, dragonHome.z + figureZ);
-        dragon.root.position.lerp(dragonTargetPos, Math.min(1, dt * 1.8));
-        if (cruiseOffset) {
-          const targetHeading = Math.atan2(Math.cos(elapsed * 0.24) * 32, Math.cos(elapsed * 0.48) * 36);
-          dragon.root.rotation.y += (targetHeading - dragon.root.rotation.y) * Math.min(1, dt * 2.2);
-        } else {
-          dragon.root.rotation.y += (0.25 - dragon.root.rotation.y) * Math.min(1, dt * 2.0);
-        }
+       // Dragon flight. Steering: left stick, WASD, or arrow keys. X turns, Y climbs or dives.
+        // Throttle (W or Thrust) adds speed. The animator's state sets the base speed.
+        const baseSpeed = { hover: 0, cruise: 18, roar: 0, breath: 0, flare: 0 }[animator.state] ?? 0;
+        const targetSpeed = Math.max(0, baseSpeed + inp.moveZ * 8);
+        flightSpeed += (targetSpeed - flightSpeed) * Math.min(1, dt * 1.6);
+        dragon.root.rotation.y += inp.moveX * dt * 1.25;
+        dragon.root.rotation.z += (-inp.moveX * 0.22 - dragon.root.rotation.z) * Math.min(1, dt * 4);
+        dragon.root.rotation.x += (-inp.moveY * 0.12 - dragon.root.rotation.x) * Math.min(1, dt * 3);
+        flightForward.set(Math.sin(dragon.root.rotation.y), 0, Math.cos(dragon.root.rotation.y));
+        dragon.root.position.addScaledVector(flightForward, flightSpeed * dt);
+        dragon.root.position.y += inp.moveY * dt * 9;
+        const flightLimit = world.halfWorld - 80;
+        dragon.root.position.x = THREE.MathUtils.clamp(dragon.root.position.x, -flightLimit, flightLimit);
+        dragon.root.position.z = THREE.MathUtils.clamp(dragon.root.position.z, -flightLimit, flightLimit);
+        const floorY = world.getHeight(dragon.root.position.x, dragon.root.position.z) + 6;
+        dragon.root.position.y = THREE.MathUtils.clamp(dragon.root.position.y, floorY, 170);
 
         orbitState.target.lerp(dragon.root.position.clone().add(new THREE.Vector3(0, 1.2, 0)), Math.min(1, dt * 6));
 
