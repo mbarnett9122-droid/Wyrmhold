@@ -228,7 +228,7 @@ export class DayNightCycle {
       this.lightColor
         .setHex(0xffe9cc)
         .lerp(new THREE.Color(0xff7d3b), duskFactor * 0.85);
-      this.lightIntensity = (2.15 + dayFactor * 1.15) * (1.0 - overcast * 0.52);
+      this.lightIntensity = (2.6 + dayFactor * 1.3) * (1.0 - overcast * 0.38);
     } else {
       this.lightDir.copy(this.moonDir);
       this.lightColor.setHex(0x9bb7e8);
@@ -237,9 +237,9 @@ export class DayNightCycle {
 
     this.hemiSkyColor.copy(this.zenithColor).lerp(new THREE.Color(0xb0b8c8), 0.25);
     this.hemiGroundColor.setHex(0x5d2814).lerp(new THREE.Color(0x3a2018), dayFactor * 0.45);
-    this.hemiIntensity = (0.38 + dayFactor * 0.42) * (1.0 + overcast * 0.15);
+    this.hemiIntensity = (0.75 + dayFactor * 0.55) * (1.0 + overcast * 0.25);
 
-    this.fogColor.copy(this.horizonColor).multiplyScalar(0.68);
+    this.fogColor.copy(this.horizonColor).lerp(new THREE.Color(0x9aa0a8), 0.3).multiplyScalar(0.95);
 
     // Push uniforms
     this._skyUniforms.uZenithColor.value.copy(this.zenithColor);
