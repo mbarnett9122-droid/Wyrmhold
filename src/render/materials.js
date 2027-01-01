@@ -5,10 +5,35 @@ import * as THREE from 'three';
  * roughness, and emissive canvas maps for dragons and the Ashmark volcanic world.
  */
 
-function createCanvas(size) {
+// Texture builders draw in a fixed logical space of 256 units. ACTIVE_SCALE is how
+// many device pixels each unit covers, so the same art renders sharper without its
+// layout changing. Set once per library by configureTextures() before any builder runs.
+let ACTIVE_SCALE = 1;
+let ACTIVE_ANISO = 4;
+
+function configureTextures(textureScale, maxAnisotropy) {
+  ACTIVE_SCALE = Math.max(1, Math.round(textureScale));
+  ACTIVE_ANISO = Math.max(1, Math.min(maxAnisotropy, 16));
+}
+
+/** Scale a speckle or particle count so its density stays constant at any resolution. */
+function density(count) {
+  return Math.round(count * ACTIVE_SCALE * ACTIVE_SCALE);
+}
+
+/** Plain canvas sized in device pixels. */
+function createRawCanvas(pixels) {
   const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
+  canvas.width = pixels;
+  canvas.height = pixels;
+  return canvas;
+}
+
+/** Logical canvas: `size` units drawn onto a backing store of size * ACTIVE_SCALE pixels. */
+function createCanvas(size) {
+  const canvas = createRawCanvas(size * ACTIVE_SCALE);
+  const ctx = canvas.getContext('2d');
+  ctx.scale(ACTIVE_SCALE, ACTIVE_SCALE);
   return canvas;
 }
 
@@ -25,10 +50,11 @@ function heightCanvasToNormalTexture(heightCanvas, strength = 2.6, repeat = 1) {
   const ctx = heightCanvas.getContext('2d');
   const src = ctx.getImageData(0, 0, size, size).data;
 
-  const outCanvas = createCanvas(size);
+  const outCanvas = createRawCanvas(size);
   const outCtx = outCanvas.getContext('2d');
   const out = outCtx.createImageData(size, size);
   const dst = out.data;
+  const effStrength = strength * ACTIVE_SCALE;
 
   const sample = (x, y) => {
     const wx = ((x % size) + size) % size;
@@ -47,8 +73,8 @@ function heightCanvasToNormalTexture(heightCanvas, strength = 2.6, repeat = 1) {
       const b = sample(x, y + 1);
       const br = sample(x + 1, y + 1);
 
-      const dx = (tr + 2 * r + br - (tl + 2 * l + bl)) * strength;
-      const dy = (bl + 2 * b + br - (tl + 2 * t + tr)) * strength;
+      const dx = (tr + 2 * r + br - (tl + 2 * l + bl)) * effStrength;
+      const dy = (bl + 2 * b + br - (tl + 2 * t + tr)) * effStrength;
       const dz = 1.0;
 
       const invLen = 1 / Math.hypot(dx, dy, dz);
@@ -65,6 +91,7 @@ function heightCanvasToNormalTexture(heightCanvas, strength = 2.6, repeat = 1) {
   tex.wrapS = THREE.RepeatWrapping;
   tex.wrapT = THREE.RepeatWrapping;
   tex.repeat.set(repeat, repeat);
+  tex.anisotropy = ACTIVE_ANISO;
   return tex;
 }
 
@@ -76,7 +103,7 @@ function finalizeTexture(canvas, isColor = true, repeatX = 1, repeatY = repeatX)
   if (isColor) {
     tex.colorSpace = THREE.SRGBColorSpace;
   }
-  tex.anisotropy = 4;
+  tex.anisotropy = ACTIVE_ANISO;
   return tex;
 }
 
@@ -199,7 +226,7 @@ function buildWingMembraneMaps() {
   eCtx.fillRect(0, 0, size, size);
 
   // Crease ribs & branching veins
-  for (let i = 0; i < 28; i++) {
+  for (let i = 0; i < density(28); i++) {
     const startX = hash2D(i, 1, 9) * size;
     const startY = hash2D(i, 2, 9) * size;
     const endX = startX + (hash2D(i, 3, 9) - 0.5) * 140;
@@ -230,7 +257,7 @@ function buildWingMembraneMaps() {
   }
 
   // Fine skin pores / grain
-  for (let i = 0; i < 650; i++) {
+  for (let i = 0; i < density(650); i++) {
     const px = hash2D(i, 7, 13) * size;
     const py = hash2D(i, 8, 13) * size;
     const alpha = 0.08 + hash2D(i, 9, 13) * 0.14;
@@ -266,7 +293,7 @@ function buildVolcanicBasaltMaps() {
   hCtx.fillRect(0, 0, size, size);
 
   // Columnar fracture striations
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < density(16); i++) {
     const x = (i / 16) * size;
     const w = size / 16;
     const lum = 34 + Math.floor(hash2D(i, 2, 21) * 28);
@@ -284,7 +311,7 @@ function buildVolcanicBasaltMaps() {
   }
 
   // Horizontal cracks and ash speckles
-  for (let i = 0; i < 42; i++) {
+  for (let i = 0; i < density(42); i++) {
     const y = hash2D(i, 1, 29) * size;
     const x = hash2D(i, 2, 29) * size;
     const len = 18 + hash2D(i, 3, 29) * 52;
@@ -302,7 +329,7 @@ function buildVolcanicBasaltMaps() {
     hCtx.stroke();
   }
 
-  for (let i = 0; i < 900; i++) {
+  for (let i = 0; i < density(900); i++) {
     const px = hash2D(i, 4, 31) * size;
     const py = hash2D(i, 6, 31) * size;
     const bright = hash2D(i, 8, 31) > 0.5 ? 62 : 24;
@@ -350,7 +377,7 @@ function buildAshGroundMaps() {
   }
 
   // Scattered cinder pebbles & sulfur dust
-  for (let i = 0; i < 1200; i++) {
+  for (let i = 0; i < density(1200); i++) {
     const px = hash2D(i, 3, 41) * size;
     const py = hash2D(i, 5, 41) * size;
     const rad = 0.8 + hash2D(i, 7, 41) * 2.6;
@@ -399,7 +426,7 @@ function buildGlowingLavaMaps() {
   rCtx.fillRect(0, 0, size, size);
 
   // Bright magma veins
-  for (let i = 0; i < 48; i++) {
+  for (let i = 0; i < density(48); i++) {
     const cx = hash2D(i, 2, 53) * size;
     const cy = hash2D(i, 4, 53) * size;
     const rad = 18 + hash2D(i, 6, 53) * 44;
@@ -419,7 +446,7 @@ function buildGlowingLavaMaps() {
   }
 
   // Cooled basalt crust islands
-  for (let i = 0; i < 34; i++) {
+  for (let i = 0; i < density(34); i++) {
     const cx = hash2D(i, 1, 61) * size;
     const cy = hash2D(i, 3, 61) * size;
     const rx = 12 + hash2D(i, 5, 61) * 32;
@@ -544,7 +571,8 @@ function buildEyeIrisTexture() {
 /**
  * Create and cache the complete shared PBR material library for Phase 1.
  */
-export function createMaterialLibrary() {
+export function createMaterialLibrary(options = {}) {
+  configureTextures(options.textureScale ?? 2, options.maxAnisotropy ?? 4);
   const scaleMaps = buildDragonScaleMaps();
   const membraneMaps = buildWingMembraneMaps();
   const basaltMaps = buildVolcanicBasaltMaps();
@@ -554,7 +582,10 @@ export function createMaterialLibrary() {
   const eyeTexture = buildEyeIrisTexture();
 
   const materials = {
-    dragonScale: new THREE.MeshStandardMaterial({
+    dragonScale: new THREE.MeshPhysicalMaterial({
+      // Thin lacquer layer: a wet, ember-lit sheen on top of the matte base
+      clearcoat: 0.38,
+      clearcoatRoughness: 0.3,
       color: 0xffffff,
       map: scaleMaps.map,
       normalMap: scaleMaps.normalMap,
@@ -590,7 +621,10 @@ export function createMaterialLibrary() {
       metalness: 0.22,
     }),
 
-    wingMembrane: new THREE.MeshStandardMaterial({
+    wingMembrane: new THREE.MeshPhysicalMaterial({
+      sheen: 0.6,
+      sheenRoughness: 0.5,
+      sheenColor: new THREE.Color(0xff7a3a),
       color: 0xffffff,
       map: membraneMaps.map,
       normalMap: membraneMaps.normalMap,
