@@ -19,8 +19,9 @@ export function createRenderer(canvas, preset) {
   }
 
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  // Neutral keeps the scene's colours true; ACES was crushing midtones and desaturating them.
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.3;
 
   renderer.shadowMap.enabled = preset.shadowsEnabled;
   // In Three.js r182–r188, PCFShadowMap is the soft PCF implementation
