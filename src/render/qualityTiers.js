@@ -44,7 +44,7 @@ export const QUALITY_PRESETS = {
     textureScale: 2,       // procedural texture resolution multiplier (256 x N)
     aoEnabled: false,
     aoSamples: 8,
-    filmGrain: 0.012,
+    filmGrain: 0.0,
   },
   high: {
     id: 'high',
@@ -64,7 +64,7 @@ export const QUALITY_PRESETS = {
     textureScale: 2,       // procedural texture resolution multiplier (256 x N)
     aoEnabled: true,
     aoSamples: 12,
-    filmGrain: 0.02,
+    filmGrain: 0.0,
   },
   ultra: {
     id: 'ultra',
@@ -84,7 +84,7 @@ export const QUALITY_PRESETS = {
     textureScale: 4,       // procedural texture resolution multiplier (256 x N)
     aoEnabled: true,
     aoSamples: 16,
-    filmGrain: 0.026,
+    filmGrain: 0.0,
   },
 };
 
