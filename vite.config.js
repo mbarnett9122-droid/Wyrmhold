@@ -4,23 +4,12 @@ export default defineConfig({
   base: './',
   server: {
     port: 5173,
-    open: true,
-    host: true,
-  },
-  preview: {
-    port: 4173,
-    host: true,
+    open: true
   },
   build: {
-    target: 'esnext',
-    sourcemap: true,
-    chunkSizeWarningLimit: 1000,
-    rollupOptions: {
-      output: {
-        manualChunks: {
-          three: ['three'],
-        },
-      },
-    },
-  },
+    target: 'es2022',
+    outDir: 'dist',
+    assetsInlineLimit: 0,
+    chunkSizeWarningLimit: 1200
+  }
 });
