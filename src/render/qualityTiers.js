@@ -21,6 +21,10 @@ export const QUALITY_PRESETS = {
     particleMultiplier: 0.35,
     envResolution: 128,
     terrainSegments: 24,
+    textureScale: 1,       // procedural texture resolution multiplier (256 x N)
+    aoEnabled: false,
+    aoSamples: 8,
+    filmGrain: 0.0,
   },
   medium: {
     id: 'medium',
@@ -37,6 +41,10 @@ export const QUALITY_PRESETS = {
     particleMultiplier: 0.65,
     envResolution: 256,
     terrainSegments: 32,
+    textureScale: 2,       // procedural texture resolution multiplier (256 x N)
+    aoEnabled: false,
+    aoSamples: 8,
+    filmGrain: 0.012,
   },
   high: {
     id: 'high',
@@ -53,6 +61,10 @@ export const QUALITY_PRESETS = {
     particleMultiplier: 1.0,
     envResolution: 256,
     terrainSegments: 40,
+    textureScale: 2,       // procedural texture resolution multiplier (256 x N)
+    aoEnabled: true,
+    aoSamples: 12,
+    filmGrain: 0.02,
   },
   ultra: {
     id: 'ultra',
@@ -69,6 +81,10 @@ export const QUALITY_PRESETS = {
     particleMultiplier: 1.35,
     envResolution: 512,
     terrainSegments: 48,
+    textureScale: 4,       // procedural texture resolution multiplier (256 x N)
+    aoEnabled: true,
+    aoSamples: 16,
+    filmGrain: 0.026,
   },
 };
 
