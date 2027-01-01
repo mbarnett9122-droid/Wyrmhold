@@ -73,6 +73,20 @@ What changed and where to see it:
 Tuning: `textureScale`, `aoEnabled`, `aoSamples`, and `filmGrain` are per-tier in `src/render/qualityTiers.js`. If the browser console shows "Ambient occlusion unavailable", the installed three.js rejected the GTAO setup. The rest of the game still runs, and that message is the thing to report.
 
 To compare, load the same spot on Low and on Ultra, then zoom in on the dragon's flank and the ground near the citadel.
+
+## Shapes, lighting, and controls (Phase 1.3)
+
+**Dragon shapes.** The Cinderwyrm is now built from continuous swept surfaces instead of stacked primitives. The torso, neck, head, horns, wings, legs, and tail each follow a smooth curve with elliptical cross-sections, so the silhouette has no boxes or cylinder seams. The rig names and pivots are unchanged, so the animator works as before.
+
+**Lighting.** Tone mapping switched from ACES to Neutral, which keeps colours true. Exposure is higher, the sun and sky fill are stronger, and rain and ash storms no longer cut the light as hard. Haze is lighter, the vignette is softer, and the film grain is off by default, since it read as sandpaper on dark ground. The ash ground albedo has a colour gain so it reads as ash rather than black.
+
+**Controls.**
+- Orbit mode now flies the dragon. Left stick, WASD, or arrow keys turn and climb. W or the THRUST button adds speed. S or BRAKE slows down. The camera follows and still drags with a swipe or mouse.
+- Cruise flies at about 18 m/s, and the other states hold station. Hover and Roar sit still, and Flare brakes.
+- On touch devices an on-screen stick and THRUST/BRAKE buttons appear. They share the same input path as the keyboard.
+- Gamepad sticks and keyboard still work as before.
+
+Not yet in this pass: terrain shaping. The mountains are still the procedural ridges from Phase 1.
 ## Ready for Phase 2
 
 `breeds.json`, `regions.json`, and `saveLoad.js` migration hooks are already versioned and structured so Phase 2 can add 14+ dragon breeds, flight physics/stamina, and active breath VFX without refactoring Phase 1 systems.
