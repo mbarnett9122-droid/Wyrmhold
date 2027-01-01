@@ -1,0 +1,65 @@
+# Wyrmhold — Phase 1: Ashmark Highlands
+
+An original 3D browser game foundation built with **Three.js `0.188.0`**, **Vite `8.4.6`**, ES modules, and **WebGL2**. Zero external 3D models or image downloads are required: all terrain, PBR textures, normal/roughness maps, sky shaders, particles, landmarks, and the **Ashmark Cinderwyrm** dragon are generated procedurally in real time.
+
+## Setup & Local Run
+
+Requires **Node.js 20.19+ / 22.12+** (or newer) for Vite 8 and a WebGL2-capable browser.
+
+```bash
+npm install
+npm run dev
+```
+
+To build and preview the production bundle:
+
+```bash
+npm run build
+npm run preview
+```
+
+Open the URL printed by Vite (default: `http://localhost:5173`).
+
+## Controls
+
+| Input | Action |
+|---|---|
+| `W` `A` `S` `D` / Arrow Keys | Move camera (Free Cam) or nudge orbit/zoom (Orbit Cam) |
+| `Q` / `E` (or `Space` up) | Descend / Ascend |
+| `Shift` | Sprint (faster free-flight movement) |
+| Mouse Drag or `L` | Look around (click-drag fallback or Pointer-Lock toggle) |
+| Mouse Wheel | Zoom in/out in Orbit mode |
+| `C` | Toggle Orbit Camera vs Free-Flight Camera |
+| `R` | Reset camera position |
+| `1` – `5` | Dragon states: `1` Hover, `2` Cruise, `3` Roar, `4` Breath, `5` Flare |
+| `P` | Pause / Resume day-night cycle |
+| `H` | Expand / Collapse Controls Guide |
+| **Touch** | Single-finger swipe to look around |
+| **Gamepad API** | Left stick move, Right stick look, LT/RT down/up, LB/L3 sprint, `Y` cam toggle, `A` Roar, `B` Flare, `X` Breath, `Start` pause time |
+
+## Project Structure
+
+- `package.json`, `vite.config.js`, `index.html`, `README.md`
+- `src/core/`: `gameLoop.js`, `input.js`, `settings.js`, `saveLoad.js`
+- `src/render/`: `renderer.js`, `environment.js`, `materials.js`, `postProcessing.js`, `qualityTiers.js`
+- `src/world/`: `noise.js`, `ashmarkRegion.js`, `dayNight.js`, `weather.js`
+- `src/dragons/`: `cinderwyrm.js`, `dragonAnimator.js`
+- `src/data/`: `breeds.json` (Phase 2-ready schema), `regions.json` (Phase 4-ready schema)
+- `src/ui/`: `hud.js`
+- `src/main.js`
+
+## Phase 1 Testing Checklist
+
+- [ ] App boots cleanly with WebGL2, fades out the loading screen, and displays the **Ashmark Cinderwyrm** hovering above the volcanic caldera.
+- [ ] **Dragon Animation**: Verify smooth continuous figure-8 wing flaps with elbow/wrist lag, head tracking toward the camera, breathing ribcage expansion, and tail wave sway.
+- [ ] **Dragon States (`1`–`5` or HUD pills)**: Test `Hover`, `Cruise` (figure-8 flight drift), `Roar` (jaw open, throat glow, slight camera shake), `Breath` (windup ember cone), and `Flare` (upright braking posture, extended legs).
+- [ ] **Camera Modes (`C`)**: Verify Orbit drag/wheel zoom, Free-Cam `WASD`/`Q`/`E`/`Shift` flight, pointer-lock toggle (`L`), and terrain floor clearance.
+- [ ] **World & Landmarks**: Fly over the 16 km² chunked Ashmark terrain; inspect **Cinder-Span Bridge** spanning the glowing lava rift, **Broken Ash-Gate** ruins, **Wyrmhold Citadel** with flickering beacon braziers, obsidian cliffs, and volcanic vents.
+- [ ] **Day/Night Cycle**: Scrub the Time-of-Day slider from `00:00` to `24:00` and test Pause/Resume (`P`). Confirm sun/moon arc, sky gradient, twinkling stars at night, and PMREM reflections update smoothly.
+- [ ] **Weather Modes**: Switch between `Clear`, `Fog`, `Ash Storm`, and `Rain`. Confirm GPU particles wrap seamlessly around the camera, wind sways dragon tail, fog/exposure shift, and rain gives stone/basalt a wet sheen.
+- [ ] **Quality Tiers & Auto-DRS**: Switch `Low`, `Medium`, `High`, `Ultra` and toggle Auto-DRS. Verify FPS, shadow sharpness, bloom, SMAA, chunk count, and DRS resolution readout (capped at `3840 × 2160`).
+- [ ] **Persistence**: Adjust FOV, quality, weather, or time, refresh the page, and confirm settings restore from `localStorage` (`wyrmhold.save`).
+
+## Ready for Phase 2
+
+`breeds.json`, `regions.json`, and `saveLoad.js` migration hooks are already versioned and structured so Phase 2 can add 14+ dragon breeds, flight physics/stamina, and active breath VFX without refactoring Phase 1 systems.

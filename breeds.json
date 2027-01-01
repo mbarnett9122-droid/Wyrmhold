@@ -1,0 +1,143 @@
+{
+  "schemaVersion": 1,
+  "plannedBreedCount": 16,
+  "breeds": [
+    {
+      "id": "cinderwyrm",
+      "name": "Ashmark Cinderwyrm",
+      "classification": "Highland Pyre-Drake",
+      "regionId": "ashmark",
+      "rarity": "uncommon",
+      "element": "magma",
+      "temperament": "territorial",
+      "sizeTier": "large",
+      "metrics": {
+        "lengthM": 18.6,
+        "wingspanM": 26.4,
+        "shoulderHeightM": 4.2,
+        "massKg": 5800
+      },
+      "stats": {
+        "flightSpeed": 78,
+        "agility": 72,
+        "stamina": 86,
+        "firepower": 88,
+        "armor": 84,
+        "heatTolerance": 98
+      },
+      "palette": {
+        "primaryScale": "#2b2524",
+        "secondaryScale": "#463732",
+        "underbelly": "#6d4530",
+        "ridgeAccent": "#b84f1e",
+        "membraneBase": "#572419",
+        "membraneEdge": "#c44d1d",
+        "hornColor": "#1d1817",
+        "eyeIris": "#ff9e1b",
+        "throatGlow": "#ff5b14"
+      },
+      "anatomy": {
+        "neckSegments": 6,
+        "tailSegments": 10,
+        "wingFingers": 5,
+        "hornPairs": 2,
+        "hasNeckFrill": true,
+        "hasTailSpade": true,
+        "dorsalSpineCount": 24,
+        "scalePlateDensity": "high"
+      },
+      "animationProfile": {
+        "defaultState": "hover",
+        "flapFrequencyHz": {
+          "hover": 0.92,
+          "cruise": 0.58,
+          "roar": 0.72,
+          "breath": 0.85,
+          "flare": 1.18
+        },
+        "breathFrequencyHz": 0.28,
+        "headTrackMaxYawDeg": 48,
+        "headTrackMaxPitchDeg": 28,
+        "wingLagRadians": 0.52,
+        "tailWaveSpeed": 1.85
+      },
+      "abilities": [
+        {
+          "id": "slag_breath",
+          "name": "Slag Torrent",
+          "type": "breath",
+          "phase": 2,
+          "description": "Projects a pressurized cone of molten ash and white-hot cinders."
+        },
+        {
+          "id": "thermal_updraft",
+          "name": "Caldera Ride",
+          "type": "passive",
+          "phase": 2,
+          "description": "Gains bonus climb rate and stamina recovery above lava channels."
+        }
+      ],
+      "unlock": {
+        "phase": 1,
+        "starterAvailable": true,
+        "discoveryNote": "Native apex flyer of the Ashmark volcanic ridge and Wyrmhold Citadel."
+      }
+    }
+  ],
+  "schemaTemplate": {
+    "id": "string",
+    "name": "string",
+    "classification": "string",
+    "regionId": "string",
+    "rarity": "common | uncommon | rare | epic | mythic",
+    "element": "magma | gale | frost | storm | tide | verdure | stone | gloom | radiance | void",
+    "temperament": "docile | curious | territorial | fierce | aloof",
+    "sizeTier": "small | medium | large | colossal",
+    "metrics": {
+      "lengthM": "number",
+      "wingspanM": "number",
+      "shoulderHeightM": "number",
+      "massKg": "number"
+    },
+    "stats": {
+      "flightSpeed": "0-100",
+      "agility": "0-100",
+      "stamina": "0-100",
+      "firepower": "0-100",
+      "armor": "0-100",
+      "heatTolerance": "0-100"
+    },
+    "palette": {
+      "primaryScale": "hex",
+      "secondaryScale": "hex",
+      "underbelly": "hex",
+      "ridgeAccent": "hex",
+      "membraneBase": "hex",
+      "membraneEdge": "hex",
+      "hornColor": "hex",
+      "eyeIris": "hex",
+      "throatGlow": "hex"
+    },
+    "anatomy": {
+      "neckSegments": "number",
+      "tailSegments": "number",
+      "wingFingers": "number",
+      "hornPairs": "number",
+      "hasNeckFrill": "boolean",
+      "hasTailSpade": "boolean",
+      "dorsalSpineCount": "number",
+      "scalePlateDensity": "low | medium | high"
+    },
+    "animationProfile": {
+      "defaultState": "hover | cruise | roar | breath | flare",
+      "flapFrequencyHz": "object",
+      "breathFrequencyHz": "number",
+      "headTrackMaxYawDeg": "number",
+      "headTrackMaxPitchDeg": "number",
+      "wingLagRadians": "number",
+      "tailWaveSpeed": "number"
+    },
+    "abilities": "array",
+    "unlock": "object"
+  }
+}

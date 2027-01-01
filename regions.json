@@ -1,0 +1,89 @@
+{
+  "schemaVersion": 1,
+  "plannedRegionCount": 6,
+  "regions": [
+    {
+      "id": "ashmark",
+      "name": "Ashmark Highlands",
+      "biome": "volcanic_highlands",
+      "phase": 1,
+      "worldSizeM": 4000,
+      "areaKm2": 16,
+      "chunkSizeM": 160,
+      "elevationRangeM": {
+        "min": -18,
+        "max": 265,
+        "lavaLevelM": 4.2
+      },
+      "coordinates": {
+        "gridOrigin": { "x": 0, "z": 0 },
+        "dragonPerch": { "x": 0, "y": 54, "z": 0 }
+      },
+      "landmarks": [
+        {
+          "id": "cinder_span_bridge",
+          "name": "Cinder-Span Bridge",
+          "type": "bridge",
+          "position": { "x": 0, "z": 72 },
+          "description": "Arched basalt viaduct spanning the primary magma rift."
+        },
+        {
+          "id": "broken_ash_gate",
+          "name": "Broken Ash-Gate",
+          "type": "ruin",
+          "position": { "x": -96, "z": -38 },
+          "description": "Weather-worn watchtower archway and fallen monoliths."
+        },
+        {
+          "id": "wyrmhold_citadel",
+          "name": "Wyrmhold Citadel",
+          "type": "citadel",
+          "position": { "x": 148, "z": -162 },
+          "description": "Volcanic keep crowned with ember braziers overlooking the caldera."
+        }
+      ],
+      "hazards": [
+        "lava_channels",
+        "thermal_vents",
+        "ash_squalls"
+      ],
+      "weatherWeights": {
+        "clear": 0.42,
+        "fog": 0.22,
+        "ash_storm": 0.24,
+        "rain": 0.12
+      },
+      "lightingProfile": {
+        "defaultHour": 17.6,
+        "fogColorDay": "#4f3e38",
+        "fogColorDusk": "#3c231c",
+        "fogColorNight": "#120f16",
+        "lavaEmissiveColor": "#ff5d14",
+        "ambientTint": "#6e5144"
+      },
+      "nativeBreedIds": ["cinderwyrm"],
+      "neighborRegionIds": []
+    }
+  ],
+  "schemaTemplate": {
+    "id": "string",
+    "name": "string",
+    "biome": "string",
+    "phase": "number",
+    "worldSizeM": "number",
+    "areaKm2": "number",
+    "chunkSizeM": "number",
+    "elevationRangeM": {
+      "min": "number",
+      "max": "number",
+      "lavaLevelM": "number"
+    },
+    "coordinates": "object",
+    "landmarks": "array",
+    "hazards": "array",
+    "weatherWeights": "object",
+    "lightingProfile": "object",
+    "nativeBreedIds": "array",
+    "neighborRegionIds": "array"
+  }
+}

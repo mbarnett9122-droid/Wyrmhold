@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>Wyrmhold — Phase 1: Ashmark Highlands</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23120e0c'/%3E%3Cpath d='M12 44 L26 20 L34 29 L46 14 L52 44 L40 36 L32 48 L24 36 Z' fill='%23f26b21'/%3E%3Ccircle cx='32' cy='26' r='3' fill='%23ffd27d'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b0908;
+      --panel: rgba(14, 11, 10, 0.72);
+      --panel-strong: rgba(18, 14, 12, 0.88);
+      --border: rgba(255, 168, 92, 0.22);
+      --border-hover: rgba(255, 180, 108, 0.55);
+      --text: #f3ece4;
+      --muted: #b0a294;
+      --accent: #f06a24;
+      --accent-glow: rgba(240, 106, 36, 0.38);
+      --gold: #f5c06b;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      -webkit-font-smoothing: antialiased;
+      user-select: none;
+    }
+
+    #viewport {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      outline: none;
+      touch-action: none;
+    }
+
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 42%, #24140d 0%, #0d0a09 62%, #060505 100%);
+      transition: opacity 0.65s ease, visibility 0.65s ease;
+    }
+
+    #loading-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-mark {
+      width: 64px;
+      height: 64px;
+      margin-bottom: 18px;
+      filter: drop-shadow(0 0 18px rgba(240, 106, 36, 0.55));
+    }
+
+    .loader-title {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin: 0 0 6px 0;
+    }
+
+    .loader-sub {
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      opacity: 0.85;
+      margin: 0 0 26px 0;
+    }
+
+    .loader-bar-wrap {
+      width: min(320px, 76vw);
+      height: 3px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .loader-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #b83b14, #f06a24, #ffd27d);
+      border-radius: 999px;
+      transition: width 0.22s ease;
+      box-shadow: 0 0 12px rgba(240, 106, 36, 0.7);
+    }
+
+    .loader-status {
+      font-size: 12px;
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+
+    #hud-root {
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    #error-banner {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      background: rgba(90, 20, 14, 0.92);
+      border: 1px solid rgba(255, 110, 80, 0.65);
+      color: #ffe8e0;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      max-width: 90vw;
+      display: none;
+      backdrop-filter: blur(10px);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="viewport" tabindex="0" aria-label="Wyrmhold 3D viewport"></canvas>
+
+  <div id="loading-screen" role="status" aria-live="polite">
+    <svg class="loader-mark" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M8 46L24 18L32 29L40 12L56 46L41 37L32 51L23 37L8 46Z" fill="url(#wyrmGrad)" stroke="#ffd27d" stroke-width="1.2"/>
+      <circle cx="32" cy="27" r="3" fill="#ffe6a8"/>
+      <defs>
+        <linearGradient id="wyrmGrad" x1="8" y1="12" x2="56" y2="51" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#ffd27d"/>
+          <stop offset="0.45" stop-color="#f06a24"/>
+          <stop offset="1" stop-color="#6e1e0c"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <h1 class="loader-title">Wyrmhold</h1>
+    <p class="loader-sub">Phase 1 &middot; Ashmark Volcanic Highlands</p>
+    <div class="loader-bar-wrap">
+      <div class="loader-bar" id="loader-bar"></div>
+    </div>
+    <div class="loader-status" id="loader-status">Initializing WebGL2 renderer...</div>
+  </div>
+
+  <div id="hud-root"></div>
+  <div id="error-banner"></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
