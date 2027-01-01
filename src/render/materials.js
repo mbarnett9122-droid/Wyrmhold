@@ -674,7 +674,7 @@ export function createMaterialLibrary(options = {}) {
     }),
 
     ashTerrain: new THREE.MeshStandardMaterial({
-      color: 0xffffff,
+      color: new THREE.Color(1.45, 1.38, 1.3),
       vertexColors: true,
       map: ashMaps.map,
       normalMap: ashMaps.normalMap,
