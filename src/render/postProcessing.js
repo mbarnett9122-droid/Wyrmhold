@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js';
 import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 /**
- * Custom color-grading LUT / filmic split-tone + atmospheric vignette shader.
- * Integrates smoothly with fog warmth and weather mood.
+ * Colour grade, animated film grain and vignette. Runs in linear HDR, before OutputPass applies ACES tone mapping and sRGB encoding.
  */
 const ColorGradeLUTShader = {
   uniforms: {
@@ -21,6 +21,8 @@ const ColorGradeLUTShader = {
     uVignetteStrength: { value: 0.34 },
     uFogTintMix: { value: 0.0 },
     uFogTintColor: { value: new THREE.Color(0x55392e) },
+    uGrain: { value: 0.0 },
+    uTime: { value: 0.0 },
   },
   vertexShader: /* glsl */ `
     varying vec2 vUv;
@@ -39,6 +41,8 @@ const ColorGradeLUTShader = {
     uniform float uVignetteStrength;
     uniform float uFogTintMix;
     uniform vec3 uFogTintColor;
+    uniform float uGrain;
+    uniform float uTime;
     varying vec2 vUv;
 
     void main() {
@@ -63,6 +67,11 @@ const ColorGradeLUTShader = {
       vec2 centered = vUv - 0.5;
       float vig = 1.0 - dot(centered, centered) * 1.45 * uVignetteStrength;
       col *= clamp(vig, 0.55, 1.0);
+
+      // Animated film grain, weighted toward shadows where sensor noise shows most
+      float seed = fract(sin(dot(gl_FragCoord.xy + mod(uTime, 97.0) * 37.0, vec2(12.9898, 78.233))) * 43758.5453);
+      float shadowWeight = 1.0 - smoothstep(0.05, 0.6, luma);
+      col += (seed - 0.5) * uGrain * (0.5 + 0.5 * shadowWeight);
 
       gl_FragColor = vec4(max(col, vec3(0.0)), tex.a);
     }
@@ -96,6 +105,12 @@ export class PostProcessingPipeline {
     this.renderPass = new RenderPass(scene, camera);
     this.composer.addPass(this.renderPass);
 
+    // Ambient occlusion darkens crevices where scales, rock, and ruins meet the ground.
+    this.aoPass = this._createAO(scene, camera, w, h, preset);
+    if (this.aoPass) {
+      this.composer.addPass(this.aoPass);
+    }
+
     this.bloomPass = new UnrealBloomPass(
       new THREE.Vector2(w, h),
       preset.bloomStrength,
@@ -106,6 +121,7 @@ export class PostProcessingPipeline {
     this.composer.addPass(this.bloomPass);
 
     this.colorGradePass = new ShaderPass(ColorGradeLUTShader);
+    this.colorGradePass.uniforms.uGrain.value = preset.filmGrain ?? 0;
     this.composer.addPass(this.colorGradePass);
 
     this.outputPass = new OutputPass();
@@ -116,18 +132,59 @@ export class PostProcessingPipeline {
     this.composer.addPass(this.smaaPass);
   }
 
+  /**
+   * Build the GTAO ambient occlusion pass. If this three.js build rejects the
+   * setup, the game keeps running without AO and logs why.
+   */
+  _createAO(scene, camera, w, h, preset) {
+    try {
+      const ao = new GTAOPass(scene, camera, w, h);
+      if (GTAOPass.OUTPUT) {
+        ao.output = GTAOPass.OUTPUT.Default;
+      }
+      ao.blendIntensity = 1.0;
+      ao.updateGtaoMaterial({
+        radius: 0.9,            // world units: covers rock ledges and scale overlaps
+        distanceExponent: 1.6,
+        thickness: 1.4,
+        scale: 1.0,
+        samples: preset.aoSamples ?? 12,
+        distanceFallOff: 1.0,
+        screenSpaceRadius: false,
+      });
+      ao.updatePdMaterial({
+        lumaPhi: 10,
+        depthPhi: 2,
+        normalPhi: 3,
+        radius: 6,
+        rings: 2,
+        samples: 16,
+      });
+      ao.enabled = Boolean(preset.aoEnabled);
+      return ao;
+    } catch (err) {
+      console.warn('[Wyrmhold] Ambient occlusion unavailable, continuing without it:', err);
+      return null;
+    }
+  }
+
   applyPreset(preset) {
     this.preset = preset;
     this.bloomPass.enabled = preset.bloomEnabled;
     this.bloomPass.strength = preset.bloomStrength;
     this.smaaPass.enabled = preset.smaaEnabled;
+    if (this.aoPass) {
+      this.aoPass.enabled = Boolean(preset.aoEnabled);
+    }
+    this.colorGradePass.uniforms.uGrain.value = preset.filmGrain ?? 0;
   }
 
-  updateMood({ exposureBias = 0, saturation = 1.08, fogColor = null, fogMix = 0 }) {
+  updateMood({ exposureBias = 0, saturation = 1.08, fogColor = null, fogMix = 0, time = 0 } = {}) {
     const u = this.colorGradePass.uniforms;
     u.uExposureBias.value = exposureBias;
     u.uSaturation.value = saturation;
     u.uFogTintMix.value = fogMix;
+    u.uTime.value = time;
     if (fogColor) {
       u.uFogTintColor.value.copy(fogColor);
     }
@@ -148,6 +205,7 @@ export class PostProcessingPipeline {
   }
 
   dispose() {
+    this.aoPass?.dispose?.();
     this.bloomPass.dispose();
     this.smaaPass.dispose();
     this.composer.dispose();
