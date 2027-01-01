@@ -67,7 +67,10 @@ function boot() {
 
   // Build core rendering subsystems
   setProgress(30, 'Generating procedural PBR textures...');
-  const matLib = createMaterialLibrary();
+  const matLib = createMaterialLibrary({
+    textureScale: activePreset.textureScale,
+    maxAnisotropy: renderer.capabilities.getMaxAnisotropy(),
+  });
   const env = new ProceduralEnvironment(renderer, scene);
   const shadowRig = new SplitShadowRig(scene, activePreset);
 
@@ -415,6 +418,7 @@ function boot() {
       // Mood & exposure integration
       post.updateMood({
         exposureBias: weather.exposureBias,
+        time: elapsed,
         saturation: weather.saturation,
         fogColor: dayNight.fogColor,
         fogMix: weather.fogTintMix,
