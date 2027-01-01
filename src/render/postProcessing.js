@@ -13,12 +13,12 @@ import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 const ColorGradeLUTShader = {
   uniforms: {
     tDiffuse: { value: null },
-    uContrast: { value: 1.07 },
+    uContrast: { value: 1.02 },
     uSaturation: { value: 1.08 },
     uExposureBias: { value: 0.0 },
-    uShadowTint: { value: new THREE.Color(0.95, 0.96, 1.04) },
+    uShadowTint: { value: new THREE.Color(0.97, 0.97, 1.01) },
     uHighlightTint: { value: new THREE.Color(1.04, 1.0, 0.94) },
-    uVignetteStrength: { value: 0.34 },
+    uVignetteStrength: { value: 0.18 },
     uFogTintMix: { value: 0.0 },
     uFogTintColor: { value: new THREE.Color(0x55392e) },
     uGrain: { value: 0.0 },
